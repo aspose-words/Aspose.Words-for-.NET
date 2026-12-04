@@ -175,7 +175,7 @@ namespace ApiExamples
         {
             //ExStart:UseWebFonts
             //GistId:9d5c214992b3d914940d54f07c06d166
-            //ExFor:SvgTextOutputMode.UseWebFonts
+            //ExFor:SvgTextOutputMode
             //ExFor:SvgSaveOptions.ExportEmbeddedFonts
             //ExFor:SvgSaveOptions.FontFormat
             //ExSummary:Shows how to export SVG text with linked or embedded TrueType web fonts.
