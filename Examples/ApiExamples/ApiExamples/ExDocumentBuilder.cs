@@ -1028,7 +1028,7 @@ namespace ApiExamples
 
             doc.ExpandTableStylesToDirectFormatting();
 
-            Assert.That(table.Style.Name, Is.EqualTo("Medium Shading 1 Accent 1"));
+            Assert.That(table.Style.Name, Is.EqualTo("Medium Shading 1 - Accent 1"));
             Assert.That(table.StyleOptions, Is.EqualTo(TableStyleOptions.FirstColumn | TableStyleOptions.RowBands | TableStyleOptions.FirstRow));
             Assert.That(table.FirstRow.FirstCell.CellFormat.Shading.BackgroundPatternColor.B, Is.EqualTo(189));
             Assert.That(table.FirstRow.FirstCell.FirstParagraph.Runs[0].Font.Color.ToArgb(), Is.EqualTo(Color.White.ToArgb()));

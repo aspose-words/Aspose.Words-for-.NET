@@ -86,7 +86,7 @@ namespace DocsExamples.Mail_Merge_and_Reporting
             //GistId:0a1baaa127443b485cc692c8d98ee353
             void IFieldMergingCallback.ImageFieldMerging(ImageFieldMergingArgs args)
             {
-                args.ImageFileName = "Image.png";
+                args.ImageFileName = ImagesDir + "Barcode.png";
                 args.ImageWidth.Value = 200;
                 args.ImageHeight = new MergeFieldImageDimension(200, MergeFieldImageDimensionUnit.Percent);
             }
@@ -139,7 +139,7 @@ namespace DocsExamples.Mail_Merge_and_Reporting
                     Width = 126, Height = 126, WrapType = WrapType.Square
                 };
 
-                shape.ImageData.SetImage(MyDir + "Mail merge image.png");
+                shape.ImageData.SetImage(ImagesDir + "Barcode.png");
 
                 args.Shape = shape;
             }

@@ -132,22 +132,22 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspose.BarCode" Version="26.10.0" />
-    <PackageReference Include="Aspose.Page" Version="26.10.0" />
-    <PackageReference Include="Aspose.PDF.Drawing" Version="26.10.0" />
-    <PackageReference Include="Aspose.Words" Version="26.11.0-rc.6" />
+    <PackageReference Include="Aspose.BarCode" Version="26.11.0" />
+    <PackageReference Include="Aspose.Page" Version="26.11.0" />
+    <PackageReference Include="Aspose.PDF.Drawing" Version="26.11.0" />
+    <PackageReference Include="Aspose.Words" Version="26.12.0-rc.1" />
     <PackageReference Include="Aspose.Words.Shaping.HarfBuzz" Version="26.11.0" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.14" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="NUnit" Version="5.0.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="6.3.1">
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="SkiaSharp" Version="4.152.1" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.152.1" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageReference Include="System.IO.Compression" Version="4.3.0" Condition="'$(TargetFramework)' == 'net48'" />
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" Condition="'$(TargetFramework)' == 'net48'" />
   </ItemGroup>

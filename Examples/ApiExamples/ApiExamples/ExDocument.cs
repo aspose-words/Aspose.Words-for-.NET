@@ -1785,13 +1785,13 @@ namespace ApiExamples
             doc.RemovePersonalInformation = saveWithoutPersonalInfo;
 
             // This option will not take effect during a save operation made using Aspose.Words.
-            // Personal data will be removed from our document with the flag set when we save it manually using Microsoft Word.
+            // Personal data will be removed from document with the flag set when we save it manually using Microsoft Word.
             doc.Save(ArtifactsDir + "Document.RemovePersonalInformation.docx");
             doc = new Document(ArtifactsDir + "Document.RemovePersonalInformation.docx");
 
             Assert.That(doc.RemovePersonalInformation, Is.EqualTo(saveWithoutPersonalInfo));
-            Assert.That(doc.BuiltInDocumentProperties.Author, Is.EqualTo("John Doe"));
-            Assert.That(doc.BuiltInDocumentProperties.Company, Is.EqualTo("Placeholder Inc."));
+            Assert.That(doc.BuiltInDocumentProperties.Author, Is.Empty);
+            Assert.That(doc.BuiltInDocumentProperties.Company, Is.Empty);
             Assert.That(doc.Revisions[0].Author, Is.EqualTo("John Doe"));
             //ExEnd
         }
@@ -2785,6 +2785,156 @@ namespace ApiExamples
             Assert.That(stats.FleschReadingEasy, Is.GreaterThanOrEqualTo(0).And.LessThanOrEqualTo(190));
             Assert.That(stats.FleschKincaidGradeLevel, Is.LessThanOrEqualTo(0));
             //ExEnd:ReadabilityStatisticsFleschScores
+        }
+
+        [Test]
+        public void RemoveDocumentInformation()
+        {
+            //ExStart:RemoveDocumentInformation
+            //GistId:9d5c214992b3d914940d54f07c06d166
+            //ExFor:Document.RemoveDocumentInformation
+            //ExFor:RemoveDocumentInformationType
+            //ExFor:RemoveDocumentInformationType.Comments
+            //ExFor:RemoveDocumentInformationType.Revisions
+            //ExFor:RemoveDocumentInformationType.DocumentProperties
+            //ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
+            Document doc = new Document();
+            DocumentBuilder builder = new DocumentBuilder(doc);
+            builder.Write("Original content. ");
+
+            Comment comment = new Comment(doc, "Reviewer", "R", new DateTime(2026, 12, 1));
+            comment.SetText("Please review this document.");
+            builder.CurrentParagraph.AppendChild(comment);
+
+            doc.BuiltInDocumentProperties.Author = "Author";
+            doc.CustomDocumentProperties.Add("Review status", "Draft");
+
+            doc.TrackRevisions = true;
+            doc.StartTrackRevisions("Reviewer", new DateTime(2026, 12, 1));
+            builder.Writeln("Reviewed content.");
+            doc.StopTrackRevisions();
+
+            // Combine the categories to clean up in a single call.
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.Comments |
+                                          RemoveDocumentInformationType.Revisions |
+                                          RemoveDocumentInformationType.DocumentProperties);
+
+            string outputPath = ArtifactsDir + "Document.RemoveDocumentInformation.docx";
+            doc.Save(outputPath);
+            //ExEnd:RemoveDocumentInformation
+
+            doc = new Document(outputPath);
+            Assert.That(doc.GetChildNodes(NodeType.Comment, true).Count, Is.Zero);
+            Assert.That(doc.Revisions.Count, Is.Zero);
+            Assert.That(doc.TrackRevisions, Is.False);
+            Assert.That(doc.Range.Text, Does.Contain("Reviewed content."));
+            Assert.That(doc.BuiltInDocumentProperties.Author, Is.Empty);
+            Assert.That(doc.CustomDocumentProperties.Count, Is.Zero);
+        }
+
+        [Test]
+        public void RemoveHiddenDocumentInformation()
+        {
+            //ExStart:RemoveHiddenDocumentInformation
+            //GistId:9d5c214992b3d914940d54f07c06d166
+            //ExFor:RemoveDocumentInformationType
+            //ExSummary:Shows how to remove hidden text and shapes while keeping visible content.
+            Document doc = new Document();
+            DocumentBuilder builder = new DocumentBuilder(doc);
+            builder.Writeln("Visible text.");
+            builder.Font.Hidden = true;
+            builder.Writeln("Hidden text.");
+            builder.Font.Hidden = false;
+
+            Shape visibleShape = builder.InsertShape(ShapeType.Rectangle, 100, 50);
+            Shape hiddenShape = builder.InsertShape(ShapeType.Rectangle, 100, 50);
+            hiddenShape.Hidden = true;
+
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.HiddenText |
+                                          RemoveDocumentInformationType.HiddenShapes);
+            //ExEnd:RemoveHiddenDocumentInformation
+
+            Assert.That(doc.Range.Text, Does.Contain("Visible text."));
+            Assert.That(doc.Range.Text, Does.Not.Contain("Hidden text."));
+            NodeCollection shapes = doc.GetChildNodes(NodeType.Shape, true);
+            Assert.That(shapes.Count, Is.EqualTo(1));
+            Assert.That(shapes[0], Is.SameAs(visibleShape));
+        }
+
+        [Test]
+        public void RemoveCustomXmlAndHeadersFooters()
+        {
+            //ExStart:RemoveCustomXmlAndHeadersFooters
+            //GistId:9d5c214992b3d914940d54f07c06d166
+            //ExFor:RemoveDocumentInformationType
+            //ExSummary:Shows how to remove custom XML parts, headers, footers, and watermarks from a document.
+            Document doc = new Document();
+            DocumentBuilder builder = new DocumentBuilder(doc);
+            builder.Writeln("Document body.");
+            builder.MoveToHeaderFooter(HeaderFooterType.HeaderPrimary);
+            builder.Write("Draft header.");
+            builder.MoveToHeaderFooter(HeaderFooterType.FooterPrimary);
+            builder.Write("Draft footer.");
+            doc.Watermark.SetText("Draft");
+            doc.CustomXmlParts.Add(Guid.NewGuid().ToString("B"), "<review><status>Draft</status></review>");
+
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.CustomXmlData |
+                                          RemoveDocumentInformationType.HeadersFootersAndWatermarks);
+            //ExEnd:RemoveCustomXmlAndHeadersFooters
+
+            Assert.That(doc.CustomXmlParts.Count, Is.Zero);
+            Assert.That(doc.FirstSection.HeadersFooters.Count, Is.Zero);
+            Assert.That(doc.Watermark.Type, Is.EqualTo(WatermarkType.None));
+            Assert.That(doc.Range.Text, Does.Contain("Document body."));
+        }
+
+        [Test]
+        public void RemoveDocumentPersonalInformation()
+        {
+            //ExStart:RemoveDocumentPersonalInformation
+            //GistId:9d5c214992b3d914940d54f07c06d166
+            //ExFor:RemoveDocumentInformationType
+            //ExSummary:Shows how to clear personal information from a document while retaining its title.
+            Document doc = new Document();
+            doc.BuiltInDocumentProperties.Author = "Jane Doe";
+            doc.BuiltInDocumentProperties.Company = "Contoso";
+            doc.BuiltInDocumentProperties.Title = "Quarterly report";
+
+            // Removing personal information also sets the document's privacy flag for subsequent saves.
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.RemovePersonalInformation);
+            //ExEnd:RemoveDocumentPersonalInformation
+
+            Assert.That(doc.BuiltInDocumentProperties.Author, Is.Empty);
+            Assert.That(doc.BuiltInDocumentProperties.Company, Is.Empty);
+            Assert.That(doc.BuiltInDocumentProperties.Title, Is.EqualTo("Quarterly report"));
+            Assert.That(doc.RemovePersonalInformation, Is.True);
+        }
+
+        [Test]
+        public void RemoveAllDocumentInformation()
+        {
+            //ExStart:RemoveAllDocumentInformation
+            //GistId:9d5c214992b3d914940d54f07c06d166
+            //ExFor:RemoveDocumentInformationType
+            //ExSummary:Shows how to keep all information or remove all supported categories from a document.
+            Document doc = new Document();
+            DocumentBuilder builder = new DocumentBuilder(doc);
+            builder.Writeln("Visible content.");
+            builder.Font.Hidden = true;
+            builder.Writeln("Hidden content.");
+            doc.CustomDocumentProperties.Add("Review status", "Draft");
+
+            Document unchanged = doc.Clone();
+            unchanged.RemoveDocumentInformation(RemoveDocumentInformationType.None);
+
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.All);
+            //ExEnd:RemoveAllDocumentInformation
+
+            Assert.That(unchanged.CustomDocumentProperties.Count, Is.EqualTo(1));
+            Assert.That(unchanged.Range.Text, Does.Contain("Hidden content."));
+            Assert.That(doc.CustomDocumentProperties.Count, Is.Zero);
+            Assert.That(doc.Range.Text, Does.Not.Contain("Hidden content."));
+            Assert.That(doc.Range.Text, Does.Contain("Visible content."));
         }
     }
 }

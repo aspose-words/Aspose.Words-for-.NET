@@ -1,4 +1,4 @@
-// Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
+﻿// Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
 //
 // This file is part of Aspose.Words. The source code in this file
 // is only intended as a supplement to the documentation, and is provided
@@ -7,7 +7,11 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Aspose.Words;
+using Aspose.Words.Fonts;
 using Aspose.Words.Math;
 using Aspose.Words.Saving;
 using NUnit.Framework;
@@ -164,6 +168,68 @@ namespace ApiExamples
 
             doc.Save(ArtifactsDir + "SvgSaveOptions.RemoveJavaScriptFromLinksSvg.html", saveOptions);
             //ExEnd:RemoveJavaScriptFromLinksSvg
+        }
+
+        [Test]
+        public void UseWebFonts()
+        {
+            //ExStart:UseWebFonts
+            //GistId:9d5c214992b3d914940d54f07c06d166
+            //ExFor:SvgTextOutputMode.UseWebFonts
+            //ExFor:SvgSaveOptions.ExportEmbeddedFonts
+            //ExFor:SvgSaveOptions.FontFormat
+            //ExSummary:Shows how to export SVG text with linked or embedded TrueType web fonts.
+            Document doc = new Document();
+            doc.FontSettings = new FontSettings();
+            doc.FontSettings.SetFontsSources(new FontSourceBase[] { new FileFontSource(FontsDir + "Arvo-Regular.ttf") });
+
+            DocumentBuilder builder = new DocumentBuilder(doc);
+            builder.Font.Name = "Arvo";
+            builder.Write("Text with a web font.");
+
+            SvgSaveOptions options = new SvgSaveOptions
+            {
+                TextOutputMode = SvgTextOutputMode.UseWebFonts,
+                FontFormat = ExportFontFormat.Ttf,
+                ExportEmbeddedFonts = false
+            };
+
+            // Save the font as a separate file referenced by the SVG.
+            string linkedSvgPath = ArtifactsDir + "SvgSaveOptions.UseWebFonts.Linked.svg";
+            doc.Save(linkedSvgPath, options);
+
+            // Embed the font in the SVG as a Base64 data URI.
+            string embeddedSvgPath = ArtifactsDir + "SvgSaveOptions.UseWebFonts.Embedded.svg";
+            options.ExportEmbeddedFonts = true;
+            doc.Save(embeddedSvgPath, options);
+            //ExEnd:UseWebFonts
+
+            string linkedSvg = File.ReadAllText(linkedSvgPath);
+            string embeddedSvg = File.ReadAllText(embeddedSvgPath);
+            Assert.That(linkedSvg, Does.Contain("@font-face"));
+            Assert.That(embeddedSvg, Does.Contain("@font-face"));
+            
+            XNamespace svg = "http://www.w3.org/2000/svg";
+            Assert.That(XDocument.Parse(linkedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
+                .Select(text => text.Value), Does.Contain("Text with a web font."));
+            Assert.That(XDocument.Parse(embeddedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
+                .Select(text => text.Value), Does.Contain("Text with a web font."));
+
+            Regex linkedFontPattern = new Regex(@"url\(['""]?([^'""()]+\.ttf)['""]?\)");
+            Match linkedFont = linkedFontPattern.Match(linkedSvg);
+            Assert.That(linkedFont.Success, Is.True);
+            Assert.That(linkedFontPattern.IsMatch(embeddedSvg), Is.False);
+            byte[] linkedFontBytes = File.ReadAllBytes(Path.Combine(ArtifactsDir, linkedFont.Groups[1].Value));
+
+            Regex embeddedFontPattern = new Regex(@"url\(['""]?data:[^;,]+;base64,([A-Za-z0-9+/=]+)['""]?\)");
+            Match embeddedFont = embeddedFontPattern.Match(embeddedSvg);
+            Assert.That(embeddedFont.Success, Is.True);
+            Assert.That(embeddedFontPattern.IsMatch(linkedSvg), Is.False);
+            
+            byte[] embeddedFontBytes = Convert.FromBase64String(embeddedFont.Groups[1].Value);
+            byte[] trueTypeSignature = { 0, 1, 0, 0 };
+            Assert.That(linkedFontBytes.Take(4), Is.EqualTo(trueTypeSignature));
+            Assert.That(embeddedFontBytes.Take(4), Is.EqualTo(trueTypeSignature));
         }
     }
 }
