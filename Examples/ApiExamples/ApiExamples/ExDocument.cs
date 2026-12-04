@@ -2802,9 +2802,6 @@ namespace ApiExamples
             //GistId:9d5c214992b3d914940d54f07c06d166
             //ExFor:Document.RemoveDocumentInformation
             //ExFor:RemoveDocumentInformationType
-            //ExFor:RemoveDocumentInformationType.Comments
-            //ExFor:RemoveDocumentInformationType.Revisions
-            //ExFor:RemoveDocumentInformationType.DocumentProperties
             //ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
             Document doc = new Document();
             DocumentBuilder builder = new DocumentBuilder(doc);
