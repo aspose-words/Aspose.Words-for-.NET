@@ -1790,9 +1790,17 @@ namespace ApiExamples
             doc = new Document(ArtifactsDir + "Document.RemovePersonalInformation.docx");
 
             Assert.That(doc.RemovePersonalInformation, Is.EqualTo(saveWithoutPersonalInfo));
-            Assert.That(doc.BuiltInDocumentProperties.Author, Is.Empty);
-            Assert.That(doc.BuiltInDocumentProperties.Company, Is.Empty);
             Assert.That(doc.Revisions[0].Author, Is.EqualTo("John Doe"));
+
+            if (saveWithoutPersonalInfo) {
+                Assert.That(doc.BuiltInDocumentProperties.Author, Is.Empty);
+                Assert.That(doc.BuiltInDocumentProperties.Company, Is.Empty);
+            }
+            else
+            {
+                Assert.That(doc.BuiltInDocumentProperties.Author, Is.EqualTo("John Doe"));
+                Assert.That(doc.BuiltInDocumentProperties.Company, Is.EqualTo("Placeholder Inc."));
+            }
             //ExEnd
         }
 
