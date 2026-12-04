@@ -157,13 +157,16 @@ namespace DocsExamples.Mail_Merge_and_Reporting
             //GistId:341b834e9b6a84ac6885e907e0ea4229
             string connString = "Data Source=" + DatabaseDir + "Northwind.db";
 
-            Document doc = new Document(MyDir + "Mail merge destination - Suppliers.docx");
+            Document doc = new Document(MyDir + "Mail merge destination - Northwind suppliers.docx");
+            MailMergeRegionInfo region = doc.MailMerge.GetRegionsByName("Suppliers")[0];
+            region.EndField.Remove();
+            region.StartField.Remove();
 
             DataTable data = new DataTable();
             using (SqliteConnection conn = new SqliteConnection(connString))
             {
                 conn.Open();
-                SqliteCommand cmd = new SqliteCommand("SELECT * FROM Customers", conn);
+                SqliteCommand cmd = new SqliteCommand("SELECT * FROM Suppliers ORDER BY SupplierID", conn);
                 using (SqliteDataReader reader = cmd.ExecuteReader())
                     data.Load(reader);
             }
