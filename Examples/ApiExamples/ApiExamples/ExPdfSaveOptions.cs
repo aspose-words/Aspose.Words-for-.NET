@@ -2228,21 +2228,22 @@ namespace ApiExamples
             CertificateHolder certificateHolder = CertificateHolder.Create(MyDir + "morzal.pfx", "aw");
             options.DigitalSignatureDetails = new PdfDigitalSignatureDetails(certificateHolder, "Test Signing", "Aspose Office", DateTime.Now);
 
-            // Create a timestamp authority-verified timestamp.
+            // DigiCert's public timestamp server accepts requests without credentials.
+            const string timestampServerUrl = "http://timestamp.digicert.com";
             options.DigitalSignatureDetails.TimestampSettings =
-                new PdfDigitalSignatureTimestampSettings("https://freetsa.org/tsr", "JohnDoe", "MyPassword");
+                new PdfDigitalSignatureTimestampSettings(timestampServerUrl, null, null);
 
-            // The default lifespan of the timestamp is 100 seconds.
+            // The default timeout for the timestamp request is 100 seconds.
             Assert.That(options.DigitalSignatureDetails.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(100.0d));
 
-            // We can set our timeout period via the constructor.
+            // Set a shorter request timeout via the constructor.
             options.DigitalSignatureDetails.TimestampSettings =
-                new PdfDigitalSignatureTimestampSettings("https://freetsa.org/tsr", "JohnDoe", "MyPassword", TimeSpan.FromMinutes(30));
+                new PdfDigitalSignatureTimestampSettings(timestampServerUrl, null, null, TimeSpan.FromSeconds(15));
 
-            Assert.That(options.DigitalSignatureDetails.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(1800.0d));
-            Assert.That(options.DigitalSignatureDetails.TimestampSettings.ServerUrl, Is.EqualTo("https://freetsa.org/tsr"));
-            Assert.That(options.DigitalSignatureDetails.TimestampSettings.UserName, Is.EqualTo("JohnDoe"));
-            Assert.That(options.DigitalSignatureDetails.TimestampSettings.Password, Is.EqualTo("MyPassword"));
+            Assert.That(options.DigitalSignatureDetails.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(15.0d));
+            Assert.That(options.DigitalSignatureDetails.TimestampSettings.ServerUrl, Is.EqualTo(timestampServerUrl));
+            Assert.That(options.DigitalSignatureDetails.TimestampSettings.UserName, Is.Null);
+            Assert.That(options.DigitalSignatureDetails.TimestampSettings.Password, Is.Null);
 
             // The "Save" method will apply our signature to the output document at this time.
             doc.Save(ArtifactsDir + "PdfSaveOptions.PdfDigitalSignatureTimestamp.pdf", options);
