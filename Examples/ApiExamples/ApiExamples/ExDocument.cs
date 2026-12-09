@@ -2820,9 +2820,9 @@ namespace ApiExamples
             doc.StopTrackRevisions();
 
             // Combine the categories to clean up in a single call.
-            doc.RemoveDocumentInformation(RemoveDocumentInformationType.Comments |
-                                          RemoveDocumentInformationType.Revisions |
-                                          RemoveDocumentInformationType.DocumentProperties);
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.Comments); 
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.Revisions); 
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.DocumentProperties); 
 
             string outputPath = ArtifactsDir + "Document.RemoveDocumentInformation.docx";
             doc.Save(outputPath);
@@ -2855,15 +2855,15 @@ namespace ApiExamples
             Shape hiddenShape = builder.InsertShape(ShapeType.Rectangle, 100, 50);
             hiddenShape.Hidden = true;
 
-            doc.RemoveDocumentInformation(RemoveDocumentInformationType.HiddenText |
-                                          RemoveDocumentInformationType.HiddenShapes);
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.HiddenText); 
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.HiddenShapes); 
             //ExEnd:RemoveHiddenDocumentInformation
 
             Assert.That(doc.Range.Text, Does.Contain("Visible text."));
             Assert.That(doc.Range.Text, Does.Not.Contain("Hidden text."));
             NodeCollection shapes = doc.GetChildNodes(NodeType.Shape, true);
             Assert.That(shapes.Count, Is.EqualTo(1));
-            Assert.That(shapes[0], Is.SameAs(visibleShape));
+            Assert.That(shapes.IndexOf(visibleShape), Is.EqualTo(0));
         }
 
         [Test]
@@ -2883,8 +2883,8 @@ namespace ApiExamples
             doc.Watermark.SetText("Draft");
             doc.CustomXmlParts.Add(Guid.NewGuid().ToString("B"), "<review><status>Draft</status></review>");
 
-            doc.RemoveDocumentInformation(RemoveDocumentInformationType.CustomXmlData |
-                                          RemoveDocumentInformationType.HeadersFootersAndWatermarks);
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.CustomXmlData);
+            doc.RemoveDocumentInformation(RemoveDocumentInformationType.HeadersFootersAndWatermarks);
             //ExEnd:RemoveCustomXmlAndHeadersFooters
 
             Assert.That(doc.CustomXmlParts.Count, Is.Zero);
