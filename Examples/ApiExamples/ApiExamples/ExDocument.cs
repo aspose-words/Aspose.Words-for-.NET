@@ -2790,7 +2790,8 @@ namespace ApiExamples
             // Calculate readability statistics.
             ReadabilityStatistics stats = doc.ReadabilityStatistics;
             // Verify that the scores are within expected valid ranges.
-            Assert.That(stats.FleschReadingEasy, Is.GreaterThanOrEqualTo(0).And.LessThanOrEqualTo(190));
+            Assert.That(stats.FleschReadingEasy, Is.GreaterThanOrEqualTo(0));
+            Assert.That(stats.FleschReadingEasy, Is.LessThanOrEqualTo(190));
             Assert.That(stats.FleschKincaidGradeLevel, Is.LessThanOrEqualTo(0));
             //ExEnd:ReadabilityStatisticsFleschScores
         }

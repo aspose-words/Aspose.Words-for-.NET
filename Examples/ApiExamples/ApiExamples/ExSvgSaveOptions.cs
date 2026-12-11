@@ -210,10 +210,10 @@ namespace ApiExamples
             Assert.That(embeddedSvg, Does.Contain("@font-face"));
             
             XNamespace svg = "http://www.w3.org/2000/svg";
-            Assert.That(XDocument.Parse(linkedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
-                .Select(text => text.Value), Does.Contain("Text with a web font."));
-            Assert.That(XDocument.Parse(embeddedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
-                .Select(text => text.Value), Does.Contain("Text with a web font."));
+            Assert.That(string.Join("",XDocument.Parse(linkedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
+                .Select(text => text.Value)), Does.Contain("Text with a web font."));
+            Assert.That(string.Join("",XDocument.Parse(embeddedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
+                .Select(text => text.Value)), Does.Contain("Text with a web font."));
 
             Regex linkedFontPattern = new Regex(@"url\(['""]?([^'""()]+\.ttf)['""]?\)");
             Match linkedFont = linkedFontPattern.Match(linkedSvg);
