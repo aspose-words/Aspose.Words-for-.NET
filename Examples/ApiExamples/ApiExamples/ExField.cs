@@ -418,29 +418,28 @@ namespace ApiExamples
 
             doc.Save(ArtifactsDir + "Field.BarCodeWord2Pdf.pdf");
 
-            using (BarCodeReader barCodeReader = BarCodeReaderPdf(ArtifactsDir + "Field.BarCodeWord2Pdf.pdf"))
+            using (BarCodeReader barCodeReader = BarCodeReaderPage(doc))
             {
                 Assert.That(barCodeReader.FoundBarCodes[0].CodeTypeName, Is.EqualTo("QR"));
             }
         }
 
-        private BarCodeReader BarCodeReaderPdf(string filename)
+        private BarCodeReader BarCodeReaderPage(Document doc)
         {
             // Set license for Aspose.BarCode.
             Aspose.BarCode.License licenceBarCode = new Aspose.BarCode.License();
             licenceBarCode.SetLicense(LicenseDir + "Aspose.Total.NET.lic");
 
-            Aspose.Pdf.Facades.PdfExtractor pdfExtractor = new Aspose.Pdf.Facades.PdfExtractor();
-            pdfExtractor.BindPdf(filename);
-
-            // Set page range for image extraction.
-            pdfExtractor.StartPage = 1;
-            pdfExtractor.EndPage = 1;
-
-            pdfExtractor.ExtractImage();
+            // Render the first page to PNG instead of extracting the image from the PDF,
+            // because PdfExtractor image extraction is not reliable on Linux.
+            ImageSaveOptions saveOptions = new ImageSaveOptions(SaveFormat.Png)
+            {
+                PageSet = new PageSet(0),
+                Resolution = 300
+            };
 
             MemoryStream imageStream = new MemoryStream();
-            pdfExtractor.GetNextImage(imageStream);
+            doc.Save(imageStream, saveOptions);
             imageStream.Position = 0;
 
             // Recognize the barcode from the image stream above.
@@ -1072,7 +1071,9 @@ namespace ApiExamples
                     if (fieldEnumerator.Current != null)
                     {
                         fieldEnumerator.Current.Start.Accept(fieldVisitor);
-                        fieldEnumerator.Current.Separator?.Accept(fieldVisitor);
+                        FieldSeparator separator = fieldEnumerator.Current.Separator;
+                        if (separator != null)
+                            separator.Accept(fieldVisitor);
                         fieldEnumerator.Current.End.Accept(fieldVisitor);
                     }
                     else
@@ -4096,9 +4097,9 @@ namespace ApiExamples
             doc.MailMerge.Execute(table);
 
             Assert.That(doc.Range.Fields[0].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"ABC123\" QR \\q 3 \\s 250 \\h 1000 \\r 0 \\b 0xF8BD69 \\f 0xB5413B"));
+            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  ABC123 QR \\b 0xF8BD69 \\f 0xB5413B \\q 3 \\s 250 \\h 1000 \\r 0"));
             Assert.That(doc.Range.Fields[1].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"DEF456\" QR \\q 3 \\s 250 \\h 1000 \\r 0 \\b 0xF8BD69 \\f 0xB5413B"));
+            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  DEF456 QR \\b 0xF8BD69 \\f 0xB5413B \\q 3 \\s 250 \\h 1000 \\r 0"));
 
             doc.Save(ArtifactsDir + "Field.MERGEBARCODE.QR.docx");
             //ExEnd
@@ -4109,15 +4110,15 @@ namespace ApiExamples
 
             FieldDisplayBarcode barcode = (FieldDisplayBarcode)doc.Range.Fields[0];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, 
-                "DISPLAYBARCODE \"ABC123\" QR \\q 3 \\s 250 \\h 1000 \\r 0 \\b 0xF8BD69 \\f 0xB5413B", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode,
+                " DISPLAYBARCODE  ABC123 QR \\b 0xF8BD69 \\f 0xB5413B \\q 3 \\s 250 \\h 1000 \\r 0", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("ABC123"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("QR"));
 
             barcode = (FieldDisplayBarcode)doc.Range.Fields[1];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, 
-                "DISPLAYBARCODE \"DEF456\" QR \\q 3 \\s 250 \\h 1000 \\r 0 \\b 0xF8BD69 \\f 0xB5413B", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode,
+                " DISPLAYBARCODE  DEF456 QR \\b 0xF8BD69 \\f 0xB5413B \\q 3 \\s 250 \\h 1000 \\r 0", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("DEF456"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("QR"));
         }
@@ -4162,9 +4163,9 @@ namespace ApiExamples
             doc.MailMerge.Execute(table);
 
             Assert.That(doc.Range.Fields[0].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"501234567890\" EAN13 \\t \\p CASE \\x"));
+            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  501234567890 EAN13 \\t \\p CASE \\x"));
             Assert.That(doc.Range.Fields[1].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"123456789012\" EAN13 \\t \\p CASE \\x"));
+            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  123456789012 EAN13 \\t \\p CASE \\x"));
 
             doc.Save(ArtifactsDir + "Field.MERGEBARCODE.EAN13.docx");
             //ExEnd
@@ -4175,13 +4176,13 @@ namespace ApiExamples
 
             FieldDisplayBarcode barcode = (FieldDisplayBarcode)doc.Range.Fields[0];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, "DISPLAYBARCODE \"501234567890\" EAN13 \\t \\p CASE \\x", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, " DISPLAYBARCODE  501234567890 EAN13 \\t \\p CASE \\x", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("501234567890"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("EAN13"));
 
             barcode = (FieldDisplayBarcode)doc.Range.Fields[1];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, "DISPLAYBARCODE \"123456789012\" EAN13 \\t \\p CASE \\x", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, " DISPLAYBARCODE  123456789012 EAN13 \\t \\p CASE \\x", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("123456789012"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("EAN13"));
         }
@@ -4221,9 +4222,9 @@ namespace ApiExamples
             doc.MailMerge.Execute(table);
 
             Assert.That(doc.Range.Fields[0].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"12345ABCDE\" CODE39 \\d"));
+            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  12345ABCDE CODE39 \\d"));
             Assert.That(doc.Range.Fields[1].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"67890FGHIJ\" CODE39 \\d"));
+            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  67890FGHIJ CODE39 \\d"));
 
             doc.Save(ArtifactsDir + "Field.MERGEBARCODE.CODE39.docx");
             //ExEnd
@@ -4234,13 +4235,13 @@ namespace ApiExamples
 
             FieldDisplayBarcode barcode = (FieldDisplayBarcode)doc.Range.Fields[0];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, "DISPLAYBARCODE \"12345ABCDE\" CODE39 \\d", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, " DISPLAYBARCODE  12345ABCDE CODE39 \\d", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("12345ABCDE"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("CODE39"));
 
             barcode = (FieldDisplayBarcode)doc.Range.Fields[1];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, "DISPLAYBARCODE \"67890FGHIJ\" CODE39 \\d", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, " DISPLAYBARCODE  67890FGHIJ CODE39 \\d", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("67890FGHIJ"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("CODE39"));
         }
@@ -4277,9 +4278,9 @@ namespace ApiExamples
             doc.MailMerge.Execute(table);
 
             Assert.That(doc.Range.Fields[0].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"09312345678907\" ITF14 \\c STD"));
+            Assert.That(doc.Range.Fields[0].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  09312345678907 ITF14 \\c STD"));
             Assert.That(doc.Range.Fields[1].Type, Is.EqualTo(FieldType.FieldDisplayBarcode));
-            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo("DISPLAYBARCODE \"1234567891234\" ITF14 \\c STD"));
+            Assert.That(doc.Range.Fields[1].GetFieldCode(), Is.EqualTo(" DISPLAYBARCODE  1234567891234 ITF14 \\c STD"));
 
             doc.Save(ArtifactsDir + "Field.MERGEBARCODE.ITF14.docx");
             //ExEnd
@@ -4290,13 +4291,13 @@ namespace ApiExamples
 
             FieldDisplayBarcode barcode = (FieldDisplayBarcode)doc.Range.Fields[0];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, "DISPLAYBARCODE \"09312345678907\" ITF14 \\c STD", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, " DISPLAYBARCODE  09312345678907 ITF14 \\c STD", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("09312345678907"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("ITF14"));
 
             barcode = (FieldDisplayBarcode)doc.Range.Fields[1];
 
-            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, "DISPLAYBARCODE \"1234567891234\" ITF14 \\c STD", string.Empty, barcode);
+            TestUtil.VerifyField(FieldType.FieldDisplayBarcode, " DISPLAYBARCODE  1234567891234 ITF14 \\c STD", string.Empty, barcode);
             Assert.That(barcode.BarcodeValue, Is.EqualTo("1234567891234"));
             Assert.That(barcode.BarcodeType, Is.EqualTo("ITF14"));
         }

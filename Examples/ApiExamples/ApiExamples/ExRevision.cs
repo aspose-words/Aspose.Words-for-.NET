@@ -5,16 +5,18 @@
 // "as is", without warranty of any kind, either expressed or implied.
 //////////////////////////////////////////////////////////////////////////
 
-using System;
-using System.Collections.Generic;
 using Aspose.Words;
 using Aspose.Words.Comparing;
 using Aspose.Words.Drawing;
 using Aspose.Words.Fields;
 using Aspose.Words.Layout;
+using Aspose.Words.Lists;
 using Aspose.Words.Notes;
 using Aspose.Words.Tables;
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace ApiExamples
 {
@@ -770,6 +772,76 @@ namespace ApiExamples
 
             doc.Save(ArtifactsDir + "Revision.RevisionCellColor.pdf");
             //ExEnd:RevisionCellColor
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CompareListDefinitions(bool isCompareListDefinitions)
+        {
+            //ExStart:CompareListDefinitions
+            //GistId:a6f77f12161f1577c687e4456007f964
+            //ExFor:AdvancedCompareOptions.CompareListDefinitions
+            //ExSummary:Shows how to control whether list definition content will be compared during document comparison.
+            Document docA = new Document();
+            DocumentBuilder builderA = new DocumentBuilder(docA);
+            builderA.ListFormat.ApplyNumberDefault();
+            builderA.Writeln("Item 1");
+            builderA.Writeln("Item 2");
+            builderA.ListFormat.RemoveNumbers();
+
+            Document docB = new Document();
+            DocumentBuilder builderB = new DocumentBuilder(docB);
+            builderB.ListFormat.ApplyBulletDefault();
+            builderB.Writeln("Item 1");
+            builderB.Writeln("Item 2");
+            builderB.ListFormat.RemoveNumbers();
+
+            // Compare documents with CompareListDefinitions enabled.
+            CompareOptions options = new CompareOptions()
+            {
+                AdvancedOptions = { CompareListDefinitions = isCompareListDefinitions }
+            };
+            docA.Compare(docB, "test", DateTime.Now, options);
+            //ExEnd:CompareListDefinitions
+
+            // Verify that comparison completed without exceptions.
+            // Since the lists are identical, no revisions should be produced.
+            if (isCompareListDefinitions)
+                Assert.That(docA.Revisions.Count, Is.EqualTo(2));
+            else
+                Assert.That(docA.Revisions.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void CommentColorByAuthor()
+        {
+            //ExStart:CommentColorByAuthor
+            //GistId:39543adaf4446adfab3bf796a5e45276
+            //ExFor:RevisionOptions.CommentColor
+            //ExSummary:Shows how to render comments of each author in a different color.
+            Document doc = new Document();
+            DocumentBuilder builder = new DocumentBuilder(doc);
+
+            builder.Write("Hello world!");
+            Comment comment = new Comment(doc, "John Doe", "J.D.", DateTime.Now);
+            comment.SetText("Comment from John.");
+            builder.CurrentParagraph.AppendChild(comment);
+
+            builder.Writeln();
+            builder.Write("Hello again!");
+            comment = new Comment(doc, "Jane Doe", "J.D.", DateTime.Now);
+            comment.SetText("Comment from Jane.");
+            builder.CurrentParagraph.AppendChild(comment);
+
+            // Similar to Microsoft Word, the "ByAuthor" color affects regular comments as well as revision comments.
+            // Comment balloons of different authors are rendered in different colors.
+            doc.LayoutOptions.RevisionOptions.CommentColor = RevisionColor.ByAuthor;
+
+            // This option is only applicable to formats such as .pdf or .jpg.
+            doc.Save(ArtifactsDir + "Revision.CommentColorByAuthor.pdf");
+            //ExEnd:CommentColorByAuthor
+
+            Assert.That(doc.LayoutOptions.RevisionOptions.CommentColor, Is.EqualTo(RevisionColor.ByAuthor));
         }
     }
 }

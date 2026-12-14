@@ -23,6 +23,7 @@ using System.Drawing;
 using Aspose.Words.DigitalSignatures;
 using Aspose.Words.Lists;
 using Aspose.Words.Notes;
+using SkiaSharp;
 #if NET5_0_OR_GREATER || __MOBILE__
 using SkiaSharp;
 #endif
@@ -1027,7 +1028,7 @@ namespace ApiExamples
 
             doc.ExpandTableStylesToDirectFormatting();
 
-            Assert.That(table.Style.Name, Is.EqualTo("Medium Shading 1 Accent 1"));
+            Assert.That(table.Style.Name, Is.EqualTo("Medium Shading 1 - Accent 1"));
             Assert.That(table.StyleOptions, Is.EqualTo(TableStyleOptions.FirstColumn | TableStyleOptions.RowBands | TableStyleOptions.FirstRow));
             Assert.That(table.FirstRow.FirstCell.CellFormat.Shading.BackgroundPatternColor.B, Is.EqualTo(189));
             Assert.That(table.FirstRow.FirstCell.FirstParagraph.Runs[0].Font.Color.ToArgb(), Is.EqualTo(Color.White.ToArgb()));
@@ -3449,7 +3450,7 @@ namespace ApiExamples
 
             using (MemoryStream stream = new MemoryStream(thumbnailImageBytes))
             {
-                using (Image image = Image.FromStream(stream))
+                using (SKBitmap image = SKBitmap.Decode(stream))
                 {
                     // Below are two ways of creating a shape with a custom thumbnail, which links to an online video
                     // that will play when we click on the shape in Microsoft Word.

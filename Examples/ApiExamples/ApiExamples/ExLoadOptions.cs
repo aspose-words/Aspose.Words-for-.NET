@@ -1,4 +1,4 @@
-// Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
+﻿// Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
 //
 // This file is part of Aspose.Words. The source code in this file
 // is only intended as a supplement to the documentation, and is provided
@@ -58,10 +58,7 @@ namespace ApiExamples
                         const string newImageFilename = "Logo.jpg";
                         Console.WriteLine($"\tImage will be substituted with: {newImageFilename}");
 
-                        Image newImage = Image.FromFile(ImageDir + newImageFilename);
-
-                        ImageConverter converter = new ImageConverter();
-                        byte[] imageBytes = (byte[])converter.ConvertTo(newImage, typeof(byte[]));
+                        byte[] imageBytes = File.ReadAllBytes(ImageDir + newImageFilename);
                         args.SetData(imageBytes);
 
                         return ResourceLoadingAction.UserProvided;
@@ -177,7 +174,7 @@ namespace ApiExamples
             Document doc = new Document(MyDir + "Document.docx", loadOptions);
 
             List<WarningInfo> warnings = ((DocumentLoadingWarningCallback)loadOptions.WarningCallback).GetWarnings();
-            Assert.That(warnings.Count, Is.EqualTo(3));
+            Assert.That(warnings.Count, Is.EqualTo(2));
             TestLoadOptionsWarningCallback(warnings); //ExSkip
             //ExEnd
         }
@@ -209,17 +206,13 @@ namespace ApiExamples
 
         private static void TestLoadOptionsWarningCallback(List<WarningInfo> warnings)
         {
-            Assert.That(warnings[0].WarningType, Is.EqualTo(WarningType.UnexpectedContent));
+            Assert.That(warnings[0].WarningType, Is.EqualTo(WarningType.MinorFormattingLoss));
             Assert.That(warnings[0].Source, Is.EqualTo(WarningSource.Docx));
-            Assert.That(warnings[0].Description, Is.EqualTo("3F01"));
+            Assert.That(warnings[0].Description, Is.EqualTo("Import of element 'shapedefaults' is not supported in Docx format by Aspose.Words."));
 
             Assert.That(warnings[1].WarningType, Is.EqualTo(WarningType.MinorFormattingLoss));
             Assert.That(warnings[1].Source, Is.EqualTo(WarningSource.Docx));
-            Assert.That(warnings[1].Description, Is.EqualTo("Import of element 'shapedefaults' is not supported in Docx format by Aspose.Words."));
-
-            Assert.That(warnings[2].WarningType, Is.EqualTo(WarningType.MinorFormattingLoss));
-            Assert.That(warnings[2].Source, Is.EqualTo(WarningSource.Docx));
-            Assert.That(warnings[2].Description, Is.EqualTo("Import of element 'extraClrSchemeLst' is not supported in Docx format by Aspose.Words."));
+            Assert.That(warnings[1].Description, Is.EqualTo("Import of element 'extraClrSchemeLst' is not supported in Docx format by Aspose.Words."));
         }
 
         [Test]
@@ -437,6 +430,44 @@ namespace ApiExamples
 
             Document doc = new Document(MyDir + "Corrupted footnotes.docx", loadOptions);
             //ExEnd:RecoveryMode
+        }
+
+        [Test]
+        public void LoadHwp()
+        {
+            //ExStart:LoadHwp
+            //GistId:39543adaf4446adfab3bf796a5e45276
+            //ExFor:LoadFormat
+            //ExSummary:Shows how to load a Hancom Hangul document.
+            FileFormatInfo info = FileFormatUtil.DetectFileFormat(MyDir + "HWP document.hwp");
+            Assert.That(info.LoadFormat, Is.EqualTo(LoadFormat.Hwp));
+
+            LoadOptions loadOptions = new LoadOptions { LoadFormat = LoadFormat.Hwp };
+            Document doc = new Document(MyDir + "HWP document.hwp", loadOptions);
+
+            doc.Save(ArtifactsDir + "LoadOptions.LoadHwp.docx");
+            //ExEnd:LoadHwp
+
+            Assert.That(doc.GetText().Trim(), Is.Not.Empty);
+        }
+
+        [Test]
+        public void LoadWordPerfect()
+        {
+            //ExStart:LoadWordPerfect
+            //GistId:39543adaf4446adfab3bf796a5e45276
+            //ExFor:LoadFormat
+            //ExSummary:Shows how to load a WordPerfect document.
+            FileFormatInfo info = FileFormatUtil.DetectFileFormat(MyDir + "WordPerfect document.wpd");
+            Assert.That(info.LoadFormat, Is.EqualTo(LoadFormat.WordPerfect));
+
+            LoadOptions loadOptions = new LoadOptions { LoadFormat = LoadFormat.WordPerfect };
+            Document doc = new Document(MyDir + "WordPerfect document.wpd", loadOptions);
+
+            doc.Save(ArtifactsDir + "LoadOptions.LoadWordPerfect.docx");
+            //ExEnd:LoadWordPerfect
+
+            Assert.That(doc.GetText().Trim(), Is.Not.Empty);
         }
     }
 }

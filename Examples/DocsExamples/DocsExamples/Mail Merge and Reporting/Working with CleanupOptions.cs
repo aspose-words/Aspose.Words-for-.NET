@@ -129,12 +129,23 @@ namespace DocsExamples.Mail_Merge_and_Reporting
         {
             //ExStart:RemoveEmptyTableRows
             //GistId:f39874821cb317d245a769c9ce346fea
-            Document doc = new Document(MyDir + "Table with fields.docx");
+            Document doc = new Document();
+            DocumentBuilder builder = new DocumentBuilder(doc);
+            builder.StartTable();
+            builder.InsertCell();
+            builder.InsertField("MERGEFIELD TableStart:Courses");
+            builder.InsertField("MERGEFIELD CourseName");
+            builder.InsertCell();
+            builder.InsertField("MERGEFIELD TableEnd:Courses");
+            builder.EndRow();
+            builder.EndTable();
 
+            DataTable courses = new DataTable("Courses");
+            courses.Columns.Add("CourseName");
+            courses.Rows.Add("History");
+            courses.Rows.Add(string.Empty);
             doc.MailMerge.CleanupOptions = MailMergeCleanupOptions.RemoveEmptyTableRows;
-
-            doc.MailMerge.Execute(new string[] { "FullName", "Company", "Address", "Address2", "City" },
-                new object[] { "James Bond", "MI5 Headquarters", "Milbank", "", "London" });
+            doc.MailMerge.ExecuteWithRegions(courses);
 
             doc.Save(ArtifactsDir + "WorkingWithCleanupOptions.RemoveEmptyTableRows.docx");
             //ExEnd:RemoveEmptyTableRows

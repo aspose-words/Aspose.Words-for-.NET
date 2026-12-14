@@ -290,5 +290,50 @@ namespace ApiExamples
             Assert.That(signature.ColorDepth, Is.EqualTo(24));
             //ExEnd:SignDocumentWithOptions
         }
+
+        [Test]
+        public void SignDocumentWithTimestamping()
+        {
+            //ExStart:SignDocumentWithTimestamping
+            //GistId:a6f77f12161f1577c687e4456007f964
+            //ExFor:DigitalSignatureUtil.Sign(String,String,CertificateHolder,SignOptions)
+            //ExFor:SignOptions.TimestampSettings
+            //ExFor:DigitalSignatureTimestampSettings
+            //ExFor:DigitalSignatureTimestampSettings.#ctor(String,String,String)
+            //ExFor:DigitalSignatureTimestampSettings.#ctor(String,String,String,TimeSpan)
+            //ExFor:DigitalSignatureTimestampSettings.Password
+            //ExFor:DigitalSignatureTimestampSettings.ServerUrl
+            //ExFor:DigitalSignatureTimestampSettings.Timeout
+            //ExFor:DigitalSignatureTimestampSettings.UserName
+            //ExFor:XmlDsigLevel
+            //ExSummary:Shows how to sign a document with timestamping using DigitalSignatureUtil.
+            // DigiCert's public timestamp server accepts requests without credentials.
+            SignOptions signOptions = new SignOptions
+            {
+                XmlDsigLevel = XmlDsigLevel.XAdEsT,
+                TimestampSettings = new DigitalSignatureTimestampSettings(TimestampServerUrl, null, null)
+            };
+
+            Assert.That(signOptions.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(100.0d));
+
+            // Set a shorter request timeout via the constructor.
+            signOptions.TimestampSettings =
+                new DigitalSignatureTimestampSettings(TimestampServerUrl, null, null, TimeSpan.FromSeconds(15));
+
+            Assert.That(signOptions.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(15.0d));
+            Assert.That(signOptions.TimestampSettings.ServerUrl, Is.EqualTo(TimestampServerUrl));
+            Assert.That(signOptions.TimestampSettings.UserName, Is.Null);
+            Assert.That(signOptions.TimestampSettings.Password, Is.Null);
+
+            CertificateHolder cert = CertificateHolder.Create(MyDir + "morzal.pfx", "aw");
+
+            DigitalSignatureUtil.Sign(MyDir + "Digitally signed.docx", ArtifactsDir + "DigitalSignatureUtil.Timestamped.docx", cert, signOptions);
+
+            Document signedDoc = new Document(ArtifactsDir + "DigitalSignatureUtil.Timestamped.docx");
+
+            Assert.That(signedDoc.DigitalSignatures.Count, Is.EqualTo(1));
+            Assert.That(signedDoc.DigitalSignatures[0].IsValid, Is.True);
+            //ExEnd:SignDocumentWithTimestamping
+        }
     }
 }

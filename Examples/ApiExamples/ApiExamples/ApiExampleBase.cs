@@ -24,6 +24,8 @@ namespace ApiExamples
     /// </summary>
     public class ApiExampleBase
     {
+        internal const string TimestampServerUrl = "http://timestamp.digicert.com";
+
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
@@ -111,6 +113,15 @@ namespace ApiExamples
         internal static bool IsRunningOnMono()
         {
             return Type.GetType("Mono.Runtime") != null;
+        }
+
+        /// <summary>
+        /// Determine if environment is Linux.
+        /// </summary>
+        /// <returns>True if being executed on Linux, false otherwise.</returns>
+        internal static bool IsRunningOnLinux()
+        {
+            return Environment.OSVersion.Platform == PlatformID.Unix;
         }
 
         internal static void SetUnlimitedLicense()
