@@ -2229,19 +2229,18 @@ namespace ApiExamples
             options.DigitalSignatureDetails = new PdfDigitalSignatureDetails(certificateHolder, "Test Signing", "Aspose Office", DateTime.Now);
 
             // DigiCert's public timestamp server accepts requests without credentials.
-            const string timestampServerUrl = "http://timestamp.digicert.com";
             options.DigitalSignatureDetails.TimestampSettings =
-                new PdfDigitalSignatureTimestampSettings(timestampServerUrl, null, null);
+                new PdfDigitalSignatureTimestampSettings(TimestampServerUrl, null, null);
 
             // The default timeout for the timestamp request is 100 seconds.
             Assert.That(options.DigitalSignatureDetails.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(100.0d));
 
             // Set a shorter request timeout via the constructor.
             options.DigitalSignatureDetails.TimestampSettings =
-                new PdfDigitalSignatureTimestampSettings(timestampServerUrl, null, null, TimeSpan.FromSeconds(15));
+                new PdfDigitalSignatureTimestampSettings(TimestampServerUrl, null, null, TimeSpan.FromSeconds(15));
 
             Assert.That(options.DigitalSignatureDetails.TimestampSettings.Timeout.TotalSeconds, Is.EqualTo(15.0d));
-            Assert.That(options.DigitalSignatureDetails.TimestampSettings.ServerUrl, Is.EqualTo(timestampServerUrl));
+            Assert.That(options.DigitalSignatureDetails.TimestampSettings.ServerUrl, Is.EqualTo(TimestampServerUrl));
             Assert.That(options.DigitalSignatureDetails.TimestampSettings.UserName, Is.Null);
             Assert.That(options.DigitalSignatureDetails.TimestampSettings.Password, Is.Null);
 

@@ -24,6 +24,8 @@ namespace ApiExamples
     /// </summary>
     public class ApiExampleBase
     {
+        internal const string TimestampServerUrl = "http://timestamp.digicert.com";
+
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
