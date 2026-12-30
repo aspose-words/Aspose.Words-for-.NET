@@ -8,6 +8,7 @@
 using NUnit.Framework;
 using Aspose.Words;
 using System;
+using System.Threading;
 using Aspose.Words.AI;
 
 namespace ApiExamples
@@ -251,6 +252,165 @@ namespace ApiExamples
                 translatedDoc.Save(ArtifactsDir + "AI.AsposeLlmTranslate.docx");
             }
             //ExEnd:AsposeLlmTranslate
+        }
+
+        [Test, Explicit("This test should be run manually to manage API requests amount")]
+        public void AnthropicAiModelConstructor()
+        {
+            //ExStart:AnthropicAiModelConstructor
+            //ReleaseVersion:27.1
+            //ExFor:AnthropicAiModel
+            //ExFor:AnthropicAiModel.#ctor(String,String)
+            //ExFor:AnthropicAiModel.#ctor(String)
+            //ExFor:AiModel.WithApiKey(String)
+            //ExSummary:Shows how to create an Anthropic model by name without a predefined AiModelType.
+            string modelName = "claude-3-7-sonnet-latest";
+            string apiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY") ?? "example-api-key";
+
+            // Supply the key when creating the model or configure it later.
+            AiModel model = new AnthropicAiModel(modelName, apiKey);
+            AiModel alternative = new AnthropicAiModel(modelName).WithApiKey(apiKey);
+            //ExEnd:AnthropicAiModelConstructor
+
+            Assert.That(model, Is.TypeOf<AnthropicAiModel>());
+            Assert.That(alternative, Is.TypeOf<AnthropicAiModel>());
+            Assert.That(model.Url, Is.EqualTo("https://api.anthropic.com/"));
+            Assert.That(alternative.Url, Is.EqualTo(model.Url));
+        }
+
+        [Test, Explicit("This test should be run manually to manage API requests amount")]
+        public void CheckGrammarAndReportUsage()
+        {
+            //ExStart:CheckGrammarAndReportUsage
+            //ReleaseVersion:27.1
+            //ExFor:AiModel.CheckGrammarWithResult(Document,CheckGrammarOptions)
+            //ExFor:AiModel.Temperature
+            //ExFor:AiModel.MaxTokens
+            //ExFor:CheckGrammarOptions.CheckPunctuation
+            //ExFor:CheckGrammarResult
+            //ExFor:CheckGrammarResult.Document
+            //ExFor:CheckGrammarResult.Usage
+            //ExFor:AiUsage
+            //ExFor:AiUsage.PromptTokens
+            //ExFor:AiUsage.CompletionTokens
+            //ExFor:AiUsage.TotalTokens
+            //ExSummary:Shows how to proofread text and report the tokens used by the operation.
+            Document doc = new Document();
+            new DocumentBuilder(doc).Write("She go to school every day");
+
+            AiModel model = AiModel.Create(AiModelType.Gpt4OMini)
+                .WithApiKey(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+            model.Url = Environment.GetEnvironmentVariable("OPENAI_BASE_URL") ?? model.Url;
+            model.Temperature = 0;
+            model.MaxTokens = 500;
+
+            // Set CheckPunctuation to false to preserve the original punctuation.
+            CheckGrammarOptions options = new CheckGrammarOptions
+            {
+                CheckPunctuation = true,
+                ImproveStylistics = false,
+                PreserveFormatting = false
+            };
+
+            CheckGrammarResult result = model.CheckGrammarWithResult(doc, options);
+            result.Document.Save(ArtifactsDir + "AI.CheckGrammarAndReportUsage.docx");
+
+            AiUsage usage = result.Usage;
+            Console.WriteLine($"Prompt: {usage.PromptTokens}, completion: {usage.CompletionTokens}, total: {usage.TotalTokens}");
+            //ExEnd:CheckGrammarAndReportUsage
+
+            Assert.That(result.Document.GetText(), Does.Contain("goes to school every day."));
+            Assert.That(usage.PromptTokens, Is.Positive);
+            Assert.That(usage.CompletionTokens, Is.Positive);
+            Assert.That(usage.TotalTokens, Is.EqualTo(usage.PromptTokens + usage.CompletionTokens));
+        }
+
+        [Test, Explicit("This test should be run manually to manage API requests amount")]
+        public void CancelGrammarCheck()
+        {
+            //ExStart:CancelGrammarCheck
+            //ReleaseVersion:27.1
+            //ExFor:AiModel.CheckGrammarWithResult(Document,CheckGrammarOptions,CancellationToken)
+            //ExSummary:Shows how to cancel a grammar check before sending a request.
+            Document doc = new Document();
+            new DocumentBuilder(doc).Write("She go to school.");
+            AiModel model = AiModel.Create(AiModelType.Gpt4OMini);
+
+            bool canceled = false;
+            using (CancellationTokenSource source = new CancellationTokenSource())
+            {
+                // Simulate a user canceling before the check starts.
+                source.Cancel();
+                try
+                {
+                    model.CheckGrammarWithResult(doc, new CheckGrammarOptions(), source.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    canceled = true;
+                    Console.WriteLine("Grammar check canceled.");
+                }
+            }
+            //ExEnd:CancelGrammarCheck
+
+            Assert.That(canceled, Is.True);
+        }
+
+        [Test, Explicit("This test should be run manually to manage API requests amount")]
+        public void HandleGrammarCheckError()
+        {
+            //ExStart:HandleGrammarCheckError
+            //ReleaseVersion:27.1
+            //ExFor:AiException
+            //ExFor:AiException.ErrorType
+            //ExFor:AiException.HttpStatusCode
+            //ExFor:AiException.ProviderErrorCode
+            //ExFor:AiException.ProviderMessage
+            //ExFor:AiErrorType
+            //ExSummary:Shows how to handle grammar check failures without parsing provider messages.
+            Document doc = new Document();
+            new DocumentBuilder(doc).Write("She go to school.");
+            AiModel model = AiModel.Create(AiModelType.Gpt4OMini).WithApiKey("invalid-key");
+            model.Url = Environment.GetEnvironmentVariable("OPENAI_BASE_URL") ?? model.Url;
+
+            AiException failure = null;
+            try
+            {
+                model.CheckGrammarWithResult(doc);
+            }
+            catch (AiException error)
+            {
+                failure = error;
+                Console.WriteLine($"HTTP {error.HttpStatusCode}, {error.ProviderErrorCode}: {error.ProviderMessage}");
+                switch (error.ErrorType)
+                {
+                    case AiErrorType.ApiKeyNotProvided:
+                    case AiErrorType.InvalidApiKey:
+                        Console.WriteLine("Check the configured API key.");
+                        break;
+                    case AiErrorType.InvalidEndpoint:
+                    case AiErrorType.ModelNotFound:
+                    case AiErrorType.UnsupportedRegion:
+                        Console.WriteLine("Verify the endpoint and model availability in your region.");
+                        break;
+                    case AiErrorType.RequestTooLarge:
+                        Console.WriteLine("Split the document into smaller sections.");
+                        break;
+                    case AiErrorType.RateLimit:
+                    case AiErrorType.ProviderUnavailable:
+                    case AiErrorType.Timeout:
+                        Console.WriteLine("Try again later.");
+                        break;
+                    default:
+                        throw;
+                }
+            }
+            //ExEnd:HandleGrammarCheckError
+
+            Assert.That(failure, Is.Not.Null);
+            Assert.That(failure.ErrorType, Is.EqualTo(AiErrorType.InvalidApiKey));
+            Assert.That(failure.HttpStatusCode, Is.EqualTo(401));
+            Assert.That(failure.ProviderMessage, Is.Not.Null.And.Not.Empty);
         }
     }
 }

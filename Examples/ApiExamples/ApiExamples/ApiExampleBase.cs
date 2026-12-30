@@ -151,6 +151,9 @@ namespace ApiExamples
 
                 Aspose.Page.License pageLicense = new Aspose.Page.License();
                 pageLicense.SetLicense(testLicenseFilePath);
+
+                Aspose.OCR.License ocrLicense = new Aspose.OCR.License();
+                ocrLicense.SetLicense(testLicenseFilePath);
 #endif
             }
         }
