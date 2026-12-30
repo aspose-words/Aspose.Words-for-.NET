@@ -10,6 +10,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using Aspose.Words;
+using Aspose.Words.BuildingBlocks;
+using Aspose.Words.Markup;
 using NUnit.Framework;
 
 namespace ApiExamples
@@ -157,6 +159,41 @@ namespace ApiExamples
 
             Assert.That(paragraphs, Is.Not.Empty);
             Assert.That(doc.GetChildNodes(NodeType.Run, true).Cast<Run>().Any(r => symbolicFonts.Contains(r.Font.Name)), Is.False);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void RemoveUnusedPlaceholders(bool removeUnused)
+        {
+            //ExStart:RemoveUnusedPlaceholders
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
+            //ExFor:Document.Cleanup(CleanupOptions)
+            //ExFor:CleanupOptions.UnusedPlaceholders
+            //ExSummary:Shows how to remove unused content control placeholders from the document glossary.
+            Document doc = new Document(MyDir + "Structured document tags.docx");
+
+            // Add a copy of an existing placeholder without assigning it to a control.
+            StructuredDocumentTag control = doc.GetChildNodes(NodeType.StructuredDocumentTag, true)
+                .Cast<StructuredDocumentTag>().First(tag => tag.Placeholder != null);
+            BuildingBlock usedPlaceholder = control.Placeholder;
+            BuildingBlock unusedPlaceholder = (BuildingBlock)usedPlaceholder.Clone(true);
+            unusedPlaceholder.Name = "Unused placeholder";
+            doc.GlossaryDocument.AppendChild(unusedPlaceholder);
+
+            // Cleanup removes unreferenced placeholders by default. Set the option to false to keep them.
+            doc.Cleanup(new CleanupOptions { UnusedPlaceholders = removeUnused });
+            //ExEnd:RemoveUnusedPlaceholders
+
+            // Check the glossary before saving, since saving can also remove unused placeholders.
+            if (removeUnused)
+                Assert.That(doc.GlossaryDocument.BuildingBlocks, Does.Not.Contain(unusedPlaceholder));
+            else
+                Assert.That(doc.GlossaryDocument.BuildingBlocks, Does.Contain(unusedPlaceholder));
+
+            Assert.That(doc.GlossaryDocument.BuildingBlocks, Does.Contain(usedPlaceholder));
+            Assert.That(control.Placeholder, Is.SameAs(usedPlaceholder));
+
+            doc.Save(ArtifactsDir + $"CleanupOptions.UnusedPlaceholders.{removeUnused}.docx");
         }
     }
 }

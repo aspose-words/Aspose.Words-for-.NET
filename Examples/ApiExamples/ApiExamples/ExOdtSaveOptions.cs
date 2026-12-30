@@ -129,5 +129,34 @@ namespace ApiExamples
             Assert.That(doc.GetText().Trim(), Is.EqualTo("Hello world!"));
             //ExEnd
         }
+
+        [TestCase(SaveFormat.Odm, LoadFormat.Odm)]
+        [TestCase(SaveFormat.Otm, LoadFormat.Otm)]
+        [TestCase(SaveFormat.Oth, LoadFormat.Oth)]
+        public void OpenDocumentFormats(SaveFormat saveFormat, LoadFormat expectedFormat)
+        {
+            //ExStart:OpenDocumentFormats
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
+            //ExFor:OdtSaveOptions.#ctor(SaveFormat)
+            //ExFor:OdtSaveOptions.SaveFormat
+            //ExFor:FileFormatUtil.DetectFileFormat(String)
+            //ExFor:FileFormatInfo.LoadFormat
+            //ExSummary:Shows how to save, detect and load ODM master documents and OTM and OTH templates.
+            Document doc = new Document();
+            new DocumentBuilder(doc).Write("Project outline");
+
+            OdtSaveOptions options = new OdtSaveOptions(saveFormat);
+            string path = ArtifactsDir + "OpenDocument" + FileFormatUtil.SaveFormatToExtension(options.SaveFormat);
+            doc.Save(path, options);
+
+            FileFormatInfo info = FileFormatUtil.DetectFileFormat(path);
+            Assert.That(info.LoadFormat, Is.EqualTo(expectedFormat));
+
+            Document loaded = new Document(path);
+            //ExEnd:OpenDocumentFormats
+
+            Assert.That(loaded.OriginalLoadFormat, Is.EqualTo(expectedFormat));
+            Assert.That(loaded.GetText(), Does.Contain("Project outline"));
+        }
     }
 }

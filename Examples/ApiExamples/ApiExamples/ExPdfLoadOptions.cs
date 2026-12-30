@@ -38,5 +38,41 @@ namespace ApiExamples
                 Assert.That(0, Is.Not.EqualTo(shapeCollection.Count));
             //ExEnd
         }
+
+        [TestCase(true, OcrLanguage.English)]
+        [TestCase(true, OcrLanguage.Auto)]
+        [TestCase(false, OcrLanguage.Auto)]
+        public void RecognizeScannedPdf(bool useOcr, OcrLanguage language)
+        {
+            //ExStart:RecognizeScannedPdf
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
+            //ExFor:PdfLoadOptions.UseOcr
+            //ExFor:PdfLoadOptions.OcrLanguage
+            //ExFor:OcrLanguage
+            //ExSummary:Shows how to recognize text in an image-only PDF using Aspose.OCR.
+            // Install the Aspose.OCR package and apply its license to avoid truncated text.
+            // Auto detects the language. Specify English when the language is known.
+            PdfLoadOptions options = new PdfLoadOptions
+            {
+                UseOcr = useOcr,
+                OcrLanguage = language
+            };
+
+            Document doc = new Document(MyDir + "Scanned text.pdf", options);
+            string text = doc.GetText();
+            //ExEnd:RecognizeScannedPdf
+
+            // Check a phrase near the start of the scan because trial OCR truncates long text.
+            if (useOcr)
+            {
+                Assert.That(text, Does.Contain("a certain icy pang").IgnoreCase);
+                Assert.That(doc.FirstSection.Body.GetText(), Does.Contain("pleasure of your acquaintance").IgnoreCase);
+            }
+            else
+            {
+                Assert.That(text, Does.Not.Contain("a certain icy pang").IgnoreCase);
+                Assert.That(doc.GetChildNodes(NodeType.Shape, true), Has.Count.EqualTo(1));
+            }
+        }
     }
 }
