@@ -136,7 +136,7 @@ namespace ApiExamples
         public void OpenDocumentFormats(SaveFormat saveFormat, LoadFormat expectedFormat)
         {
             //ExStart:OpenDocumentFormats
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:OdtSaveOptions.#ctor(SaveFormat)
             //ExFor:OdtSaveOptions.SaveFormat
             //ExFor:FileFormatUtil.DetectFileFormat(String)

@@ -45,7 +45,7 @@ namespace ApiExamples
         public void RecognizeScannedPdf(bool useOcr, OcrLanguage language)
         {
             //ExStart:RecognizeScannedPdf
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:PdfLoadOptions.UseOcr
             //ExFor:PdfLoadOptions.OcrLanguage
             //ExFor:OcrLanguage

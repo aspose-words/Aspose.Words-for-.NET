@@ -258,7 +258,7 @@ namespace ApiExamples
         public void AnthropicAiModelConstructor()
         {
             //ExStart:AnthropicAiModelConstructor
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:AnthropicAiModel
             //ExFor:AnthropicAiModel.#ctor(String,String)
             //ExFor:AnthropicAiModel.#ctor(String)
@@ -282,7 +282,7 @@ namespace ApiExamples
         public void CheckGrammarAndReportUsage()
         {
             //ExStart:CheckGrammarAndReportUsage
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:AiModel.CheckGrammarWithResult(Document,CheckGrammarOptions)
             //ExFor:AiModel.Temperature
             //ExFor:AiModel.MaxTokens
@@ -329,7 +329,7 @@ namespace ApiExamples
         public void CancelGrammarCheck()
         {
             //ExStart:CancelGrammarCheck
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:AiModel.CheckGrammarWithResult(Document,CheckGrammarOptions,CancellationToken)
             //ExSummary:Shows how to cancel a grammar check before sending a request.
             Document doc = new Document();
@@ -360,7 +360,7 @@ namespace ApiExamples
         public void HandleGrammarCheckError()
         {
             //ExStart:HandleGrammarCheckError
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:AiException
             //ExFor:AiException.ErrorType
             //ExFor:AiException.HttpStatusCode

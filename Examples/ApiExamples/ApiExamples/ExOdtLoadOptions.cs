@@ -20,7 +20,7 @@ namespace ApiExamples
         public void LoadGpgEncryptedDocument(string fileName, string keyFileName, string keyPassword, string expectedText)
         {
             //ExStart:LoadGpgEncryptedDocument
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:OdtLoadOptions
             //ExFor:OdtLoadOptions.#ctor
             //ExFor:OdtLoadOptions.PgpPrivateKey

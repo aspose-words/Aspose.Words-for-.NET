@@ -166,7 +166,7 @@ namespace ApiExamples
         public void RemoveUnusedPlaceholders(bool removeUnused)
         {
             //ExStart:RemoveUnusedPlaceholders
-            //ReleaseVersion:27.1
+            //GistId:498e18ad150e1dedb4dc504a78c43c8e
             //ExFor:Document.Cleanup(CleanupOptions)
             //ExFor:CleanupOptions.UnusedPlaceholders
             //ExSummary:Shows how to remove unused content control placeholders from the document glossary.
